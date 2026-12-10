@@ -1,5 +1,7 @@
 title: SafeTI
 description: Micro insurance for Nigerian market traders. PRD, user research, roadmap, analytics spec and pricing model.
 theme: jekyll-theme-cayman
+include:
+  - prototype
 exclude:
   - model/__pycache__

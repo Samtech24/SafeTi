@@ -4,11 +4,28 @@
 
 SafeTI is a product concept for micro insurance built around how Nigerian market traders actually earn, save and trust. Traders pay ₦25, ₦50 or ₦100 a day and get cover up to ₦800,000. When a market burns, payouts are triggered by the official fire report, so no trader fills a form or argues about the value of stock they never had receipts for.
 
-This repo holds the full product work I did on SafeTI (formerly MarketPadi), originally built as a competition entry: the PRD, user research plan, roadmap, analytics spec, screen inventory and a working pricing model.
+This repo holds the full product work I did on SafeTI (formerly MarketPadi), originally built as a competition entry: the PRD, user research plan, roadmap, analytics spec, screen inventory, product brief, pitch deck, a working prototype and the pricing model behind every number.
 
 **Role:** Product Manager (solo) · **Date:** August 2026 · **Status:** Concept, pre pilot
 
+**▶ [Open the working prototype](https://samtech24.github.io/safeti/prototype/)** · [Read the 6 page brief](docs/06-brief.pdf) · [Pitch deck](docs/07-pitch-deck.pptx)
+
+![Ops console after a market fire: 487 traders matched and paid](assets/prototype-ops-console.png)
+
 ---
+
+## Start here: the two minute demo
+
+1. Open the [prototype](https://samtech24.github.io/safeti/prototype/) and enrol Aisha in the trader app. Listen to the policy summary (the pay button stays locked until it finishes), pick a payment rail.
+2. On her home screen, tap **Demo: skip 30 days** so her waiting period is over.
+3. Open the **Ops console**, go to **Catastrophe**, declare a fire at Balogun Market, sign as both the SafeTI ops lead and the insurer delegate, and disburse.
+4. Tap **See what Aisha sees**. She was paid ₦400,000 without filing anything.
+
+Watch the analytics stream on the right the whole time: every click fires the event from the analytics spec, and partner webhooks print in amber. Also try filing and approving a hospital claim, buying cover inside the fictional PayWallet app, and the fire simulator in the API sandbox.
+
+| Trader after the payout | On a phone |
+| --- | --- |
+| ![Trader paid](assets/prototype-trader-paid.png) | ![Mobile](assets/prototype-mobile.png) |
 
 ## The problem
 
@@ -56,10 +73,13 @@ The tier name is the daily price, so a trader who can't read the table still kno
 | [docs/03-roadmap.md](docs/03-roadmap.md) | 18 month roadmap in five phases, each with an exit gate and kill criteria |
 | [docs/04-analytics-spec.md](docs/04-analytics-spec.md) | North Star, event naming rules, three funnels, cohort model, guardrails |
 | [docs/05-screen-inventory.md](docs/05-screen-inventory.md) | All 42 screens across three surfaces and three user sides, tied to analytics names |
+| [docs/06-brief.pdf](docs/06-brief.pdf) | Six page product brief, the ten minute version |
+| [docs/07-pitch-deck.pptx](docs/07-pitch-deck.pptx) | Pitch deck with speaker notes |
 | [model/pricing_model.py](model/pricing_model.py) | Pricing and unit economics model that produces the numbers in the PRD |
-| [prototype/](prototype/) | Clickable HTML prototype |
-| [figma-plugins/](figma-plugins/) | Two Figma plugins I built for the design work |
-| [assets/](assets/) | Screenshots and wireframe images |
+| [prototype/index.html](prototype/index.html) | Working prototype: trader app, SafeTI Inside in a partner wallet, association dashboard, ops console and API sandbox on one shared state, with a live analytics stream. One file, no install |
+| [assets/](assets/) | Screenshots |
+
+The Figma files (126 screens at three fidelities, and the 42 screen clickable prototype) and the Notion and Miro workspaces are described in the [screen inventory](docs/05-screen-inventory.md) and the brief.
 
 ## Run the pricing model
 

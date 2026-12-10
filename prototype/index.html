@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeTI · Working prototype</title>
+<style>
+:root{--ink:#14213d;--muted:#5b6475;--line:#e3e7ee;--bg:#f4f6fa;--card:#fff;--brand:#0f766e;--brand2:#14b8a6;--amber:#d97706;--red:#c2410c;--purple:#6d28d9;--ok:#15803d;--partner:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button{font:inherit;cursor:pointer}input,select,textarea{font:inherit}
+header{display:flex;align-items:center;gap:16px;padding:12px 18px;background:var(--ink);color:#fff;flex-wrap:wrap}
+header b{font-size:18px}header small{opacity:.7}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav button{background:transparent;border:1px solid #ffffff40;color:#fff;border-radius:20px;padding:6px 12px;font-size:13px}
+nav button.on{background:#fff;color:var(--ink)}
+.wrap{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px;max-width:1400px;margin:auto}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stream{position:sticky;top:12px;max-height:calc(100vh - 90px);display:flex;flex-direction:column}
+@media(max-width:900px){.stream{position:static;max-height:360px}}
+.stream h3{margin:0 0 6px;font-size:14px}.stream p{margin:0 0 8px;font-size:12px;color:var(--muted)}
+#log{overflow:auto;flex:1;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:#0b1220;color:#cbd5e1;border-radius:10px;padding:10px}
+#log div{border-bottom:1px solid #1e293b;padding:5px 0;word-break:break-all}
+.wrap>*{min-width:0}.panel{overflow-x:auto}
+@media(max-width:600px){.wrap{padding:8px}.phone{width:100%;border-width:6px;border-radius:24px;min-height:560px}header{padding:10px}nav button{padding:5px 9px;font-size:12px}}#log .ev{color:#5eead4;font-weight:600}#log .wh{color:#fbbf24;font-weight:600}
+.stage{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:340px;max-width:100%;min-height:640px;border:10px solid #111;border-radius:36px;background:#fff;overflow:hidden;display:flex;flex-direction:column;flex-shrink:0}
+.pbar{padding:10px 16px;background:var(--brand);color:#fff;display:flex;justify-content:space-between;font-size:13px}
+.pbody{padding:16px;flex:1;display:flex;flex-direction:column;gap:12px}
+.pbody h2{margin:0;font-size:20px}.pbody p{margin:0;color:var(--muted);font-size:14px}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:12px 14px;font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn.alt{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.red{background:var(--red)}.btn.sm{padding:7px 10px;font-size:13px;border-radius:8px}
+.opt{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff;text-align:left;width:100%}
+.opt.on{border-color:var(--brand);background:#f0fdfa}
+.opt b{display:block;font-size:16px}.opt span{font-size:13px;color:var(--muted)}
+.big{font-size:28px;font-weight:800}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700}
+.p-ok{background:#dcfce7;color:var(--ok)}.p-am{background:#fef3c7;color:var(--amber)}.p-red{background:#ffedd5;color:var(--red)}.p-pu{background:#ede9fe;color:var(--purple)}.p-gr{background:#e5e7eb;color:#374151}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px}
+.side{flex:1;min-width:260px}
+.side h2{margin:0 0 4px}.side>p{color:var(--muted);margin:0 0 12px}
+.hint{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:13px;color:#1e3a8a}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}th{background:#f8fafc;color:var(--muted);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{display:block;font-size:22px}.kpi span{font-size:12px;color:var(--muted)}
+.bar{height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand2)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:13px}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wall div{display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.sms{background:#f1f5f9;border-radius:12px 12px 12px 2px;padding:10px;font-size:13px}
+.steps{display:flex;gap:4px}.steps i{flex:1;height:6px;border-radius:3px;background:#e5e7eb}.steps i.on{background:var(--brand)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+pre{background:#0b1220;color:#e2e8f0;padding:12px;border-radius:10px;overflow:auto;font-size:12px;margin:0}
+.audio{display:flex;align-items:center;gap:10px}.audio .bar{flex:1}
+.partner .pbar{background:var(--partner)}.partner .btn{background:var(--partner)}
+.foot{font-size:11px;color:var(--muted);text-align:center;margin-top:auto}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+input[type=text],select,textarea{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+  <b>SafeTI</b><small>Working prototype · five surfaces, one shared state</small>
+  <nav id="nav"></nav>
+</header>
+<div class="wrap">
+  <main class="panel" id="main"></main>
+  <aside class="panel stream">
+    <h3>Live analytics stream</h3>
+    <p>Every click fires the event named in the analytics spec, in <span class="mono">object_action</span> form. Webhooks to partners print in amber.</p>
+    <div id="log"></div>
+  </aside>
+</div>
+<script>
+// ---------------------------------------------------------------- shared state
+const TIERS = {
+  25:{name:'SafeTI 25',day:25,week:175,year:9100,cat:180000,stall:70000,hosp:10000,death:130000,fun:20000},
+  50:{name:'SafeTI 50',day:50,week:350,year:18200,cat:400000,stall:160000,hosp:18000,death:300000,fun:40000},
+  100:{name:'SafeTI 100',day:100,week:700,year:36400,cat:800000,stall:320000,hosp:35000,death:600000,fun:75000}
+};
+const CAP = 400000000;
+// The rest of Balogun's book: 486 eligible policies (150 x 25, 287 x 50, 49 x 100), 25 excluded
+const BOOK = {eligible:{25:150,50:287,100:49}, lapsed:14, waiting:11};
+const S = {
+  surface:'trader', ops:'overview',
+  trader:{ref:'trd_7Q2K', name:'Aisha B.', step:'language', lang:'pcm', tier:50, rail:null, status:'NONE', waitingDone:false, audio:0, payout:null, claim:null, sms:[]},
+  partner:{step:'home', status:'NONE', tier:50},
+  cat:{declared:false, ref:'', opsSigned:false, insSigned:false, paid:false, matched:null},
+  claims:[], members:487, commission:186430,
+  wall:[
+    {who:'F.O.', market:'Balogun', what:'Hospital cash, 2 nights', amt:36000, days:'2 days'},
+    {who:'T.A.', market:'Idumota', what:'Funeral advance', amt:40000, days:'31 hours'},
+    {who:'C.N.', market:'Balogun', what:'Stall burglary', amt:160000, days:'in review'},
+    {who:'M.B.', market:'Oshodi', what:'Hospital cash, 3 nights', amt:30000, days:'3 days'},
+    {who:'K.I.', market:'Balogun', what:'Declined: inside waiting period', amt:0, days:'reason sent'}
+  ],
+  webhooks:[]
+};
+const N = n => '₦' + Math.round(n).toLocaleString('en-NG');
+const M = n => '₦' + (n/1e6).toFixed(1) + 'm';
+function now(){const d=new Date(Date.now()+ (60 + new Date().getTimezoneOffset())*60000);return d.toISOString().slice(0,19)+'+01:00'}
+
+// ---------------------------------------------------------------- analytics
+function track(event, props={}, surface){
+  const p = Object.assign({trader_ref:S.trader.ref, surface: surface || ({trader:'trader_app',partner:'partner_sdk',assoc:'association_dashboard',ops:'ops_console',api:'partner_portal'})[S.surface], partner_ref: S.surface==='partner'?'ptn_paywallet':null, market_id:'mkt_balogun_01', language:S.trader.lang, occurred_at: now(), schema_version:1}, props);
+  const el = document.createElement('div');
+  el.innerHTML = '<span class="ev">'+event+'</span> '+ esc(JSON.stringify(p));
+  const log = document.getElementById('log'); log.prepend(el);
+}
+function webhook(topic, body){
+  const sig = 't='+Math.floor(Date.now()/1000)+',v1='+Math.random().toString(16).slice(2,14);
+  S.webhooks.unshift({topic, at:now(), sig, status:200});
+  const el = document.createElement('div');
+  el.innerHTML = '<span class="wh">webhook '+topic+'</span> 200 · SafeTI-Signature '+sig+' '+esc(JSON.stringify(body));
+  document.getElementById('log').prepend(el);
+}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function screen(name){track('screen_viewed',{screen_name:name})}
+
+// ---------------------------------------------------------------- navigation
+const SURFACES = [['trader','Trader app'],['partner','SafeTI Inside'],['assoc','Association'],['ops','Ops console'],['api','API sandbox']];
+function go(s){S.surface=s; render(); window.scrollTo({top:0,behavior:'smooth'})}
+function renderNav(){document.getElementById('nav').innerHTML = SURFACES.map(([k,l])=>`<button class="${S.surface===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}
+function render(){renderNav(); document.getElementById('main').innerHTML = ({trader:Trader,partner:Partner,assoc:Assoc,ops:Ops,api:Api})[S.surface]()}
+
+// ---------------------------------------------------------------- A. trader app
+const LANGS = {pcm:'Pidgin',en:'English',yo:'Yorùbá',ig:'Igbo',ha:'Hausa'};
+function T(step){S.trader.step=step; render(); screen('app_client_'+step)}
+function Trader(){
+  const t=S.trader, tier=TIERS[t.tier]; let b='';
+  const flow=['language','otp','kyc','geofence','plan','summary','payment'];
+  const idx=flow.indexOf(t.step);
+  const prog = idx>=0 ? `<div class="steps">${flow.map((_,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div>` : '';
+  if(t.step==='language') b=`<h2>Which language you sabi pass?</h2><p>Choose the language you think in. You fit change am later.</p>
+    ${Object.entries(LANGS).map(([k,v])=>`<button class="opt ${t.lang===k?'on':''}" onclick="S.trader.lang='${k}';track('language_selected',{language:'${k}'});render()"><b>${v}</b></button>`).join('')}
+    <button class="btn" onclick="T('otp')">Continue</button>`;
+  else if(t.step==='otp') b=`<h2>Your phone number</h2><p>We go send you code by SMS. No email, no password.</p>
+    <input type="text" value="0803 412 7781"><button class="btn" onclick="track('signup_started');track('otp_verified');T('kyc')">Send code and verify</button><p style="font-size:12px">No smartphone? Dial *347*50# to check cover by USSD.</p>`;
+  else if(t.step==='kyc') b=`<h2>Who you be?</h2><p>Your NIN, a selfie and one photo of your stall. Nothing else.</p>
+    <label>NIN (11 digits)</label><input type="text" value="•••••••3104"><div class="row"><span class="pill p-ok">Selfie captured</span><span class="pill p-ok">Stall photo captured</span></div>
+    <button class="btn" onclick="track('kyc_completed');T('geofence')">Continue</button>`;
+  else if(t.step==='geofence') b=`<h2>Which market your shop dey?</h2><p>Your GPS matched this market. This one field replaces the loss assessor.</p>
+    <div class="card"><b>Balogun Market, Lagos Island</b><br><span style="font-size:13px;color:var(--muted)">Geofence mkt_balogun_01 · 512 SafeTI traders here</span></div>
+    <button class="btn" onclick="track('geofence_confirmed',{market_id:'mkt_balogun_01'});T('plan')">Yes, na here my shop dey</button>`;
+  else if(t.step==='plan') b=`<h2>Wetin you fit pay every day?</h2><p>The name na the price.</p>
+    ${[25,50,100].map(k=>{const x=TIERS[k];return `<button class="opt ${t.tier==k?'on':''}" onclick="S.trader.tier=${k};track('tier_selected',{tier:'safeti_${k}'});render()"><b>${x.name} ${k==50?'<span class="pill p-ok">most picked</span>':''}</b><span>${N(x.day)} a day · ${N(x.week)} a week</span><br><span>Market fire ${N(x.cat)} · Hospital ${N(x.hosp)} a night</span></button>`}).join('')}
+    <p style="font-size:12px">58 to 59 kobo of every naira goes back to traders as claims. We publish am.</p>
+    <button class="btn" onclick="T('summary')">Continue with ${tier.name}</button>`;
+  else if(t.step==='summary') b=`<h2>Wetin you dey buy</h2>
+    <div class="card" style="font-size:14px;line-height:1.55">1. You pay ${N(tier.week)} every week.<br>2. If fire catch the whole market, you get ${N(tier.cat)}. No form.<br>3. Fire or thief for only your shop: ${N(tier.stall)}.<br>4. Hospital: ${N(tier.hosp)} every night, up to ${t.tier==25?5:t.tier==50?6:7} nights.<br>5. If you die, your family get ${N(tier.fun)} in 2 days, then ${N(tier.death)}.<br>6. First 30 days, cover never start.<br>7. One fire for one market get limit of ₦400m. If e pass, everybody share am the same way.<br>8. SafeTI no be insurer. Licensed insurers carry the risk.</div>
+    <div class="audio"><button class="btn sm" onclick="playAudio()">▶ Play in ${LANGS[t.lang]}</button><div class="bar"><i style="width:${t.audio}%"></i></div></div>
+    <button class="btn" ${t.audio<100?'disabled':''} onclick="track('policy_summary_accepted');T('payment')">${t.audio<100?'Listen to the end to continue':'I understand, continue'}</button>`;
+  else if(t.step==='payment') b=`<h2>How you wan pay?</h2><p>Premium goes straight to the insurer. SafeTI never holds your money.</p>
+    ${[['wallet','Wallet debit','Clears 94% of the time'],['nibss','Bank direct debit','Clears 71% of the time'],['pos','POS agent code','Pay cash at any agent'],['transfer','Bank transfer','With your reference']].map(([k,l,s])=>`<button class="opt ${t.rail===k?'on':''}" onclick="S.trader.rail='${k}';track('payment_rail_selected',{rail:'${k}'});render()"><b>${l}</b><span>${s}</span></button>`).join('')}
+    <button class="btn" ${!t.rail?'disabled':''} onclick="activate()">Authorise ${N(tier.week)} weekly</button>`;
+  else if(t.step==='home') b=Home();
+  else if(t.step==='wall') b=`<h2>Who don collect</h2><p>Every payout, including the declines, with days to pay.</p><div class="wall">${S.wall.map(w=>`<div><span><b>${w.who}</b> · ${w.market}<br><span style="color:var(--muted)">${w.what}</span></span><span style="text-align:right">${w.amt?N(w.amt):'–'}<br><span style="color:var(--muted)">${w.days}</span></span></div>`).join('')}</div><button class="btn alt" onclick="T('home')">Back home</button>`;
+  else if(t.step==='claim_report') b=`<h2>Wetin happen?</h2><p>Four taps and a photo.</p>
+    ${[['hospital','I sleep for hospital'],['stall','Fire or thief for my shop'],['death','Death in the family']].map(([k,l])=>`<button class="opt" onclick="fileClaim('${k}')"><b>${l}</b></button>`).join('')}
+    <button class="btn alt" onclick="T('home')">Cancel</button>`;
+  else if(t.step==='claim_tracker') b=Tracker();
+  return `<div class="stage"><div class="phone"><div class="pbar"><span>SafeTI</span><span>${LANGS[t.lang]} · 4G ▂▃▅</span></div><div class="pbody">${prog}${b}<div class="foot">SafeTI is not an insurer. Cover is carried by a licensed insurer panel.</div></div></div>
+    <div class="side"><h2>A · Trader app</h2><p>Android and PWA, under 5 MB, built for one bar of signal.</p>
+    <div class="hint"><b>Try this:</b> enrol Aisha (about a minute), then open the <a href="#" onclick="go('ops');return false">Ops console</a>, declare a fire at Balogun, sign as both people and disburse. Come back here to see what she sees.</div>
+    <div class="card" style="margin-top:12px;font-size:13px"><b>State right now</b><br>Status: ${t.status}<br>Tier: ${TIERS[t.tier].name}<br>Waiting period: ${t.status==='NONE'?'n/a':t.waitingDone?'finished':'day 1 of 30'}</div></div></div>`;
+}
+function playAudio(){track('audio_summary_started');const iv=setInterval(()=>{S.trader.audio=Math.min(100,S.trader.audio+20);render();if(S.trader.audio>=100){clearInterval(iv);track('audio_summary_completed')}},350)}
+function activate(){const t=S.trader;track('mandate_authorised',{rail:t.rail});track('policy_bound',{tier:'safeti_'+t.tier});track('premium_collected',{amount:TIERS[t.tier].week});track('policy_activated',{tier:'safeti_'+t.tier});webhook('policy_activated',{trader_ref:t.ref,tier:'safeti_'+t.tier,market_id:'mkt_balogun_01'});t.status='ACTIVE';t.sms.unshift('SafeTI: Your '+TIERS[t.tier].name+' cover don start. Next debit Mon. Waiting period ends in 30 days.');T('home')}
+function Home(){
+  const t=S.trader, tier=TIERS[t.tier];
+  if(t.status==='PAID') return `<h2>You don collect</h2><div class="card" style="background:#f0fdf4;border-color:#86efac"><span class="pill p-ok">PAID</span><div class="big">${N(t.payout)}</div><p>Market fire at Balogun. Paid 71 hours after the fire. You no fill any form.</p></div>
+    <div class="sms">📩 ${t.sms[0]}</div><span class="pill p-ok">Cover still ACTIVE</span><button class="btn alt" onclick="T('wall')">See the claims wall</button>`;
+  return `<div class="row" style="justify-content:space-between"><h2>Hello, Aisha</h2><span class="pill ${t.status==='ACTIVE'?'p-ok':'p-am'}">${t.status}</span></div>
+    <div class="card"><span style="font-size:13px;color:var(--muted)">If fire catch Balogun Market</span><div class="big">${N(tier.cat)}</div><span style="font-size:13px;color:var(--muted)">${tier.name} · next debit Monday ${N(tier.week)}</span>
+    <div style="margin-top:10px;font-size:12px;color:var(--muted)">Market limit in use: ${M(exposure())} of ₦400m</div><div class="bar"><i style="width:${exposure()/CAP*100}%"></i></div></div>
+    ${!t.waitingDone?`<div class="card" style="font-size:13px"><b>Waiting period:</b> cover starts in 30 days. <button class="btn sm alt" onclick="S.trader.waitingDone=true;track('waiting_period_ended');render()">Demo: skip 30 days</button></div>`:''}
+    ${t.claim?`<button class="opt" onclick="T('claim_tracker')"><b>Your claim: ${t.claim.status}</b><span>Tap to track</span></button>`:''}
+    <button class="btn" onclick="track('cta_clicked',{cta_id:'app_client_home_report'});T('claim_report')">Report a loss</button>
+    <button class="btn alt" onclick="T('wall')">Claims wall</button>
+    ${t.sms.length?`<div class="sms">📩 ${t.sms[0]}</div>`:''}`;
+}
+function fileClaim(kind){
+  const t=S.trader, tier=TIERS[t.tier];
+  const amt = kind==='hospital'? tier.hosp*2 : kind==='stall'? tier.stall : tier.fun;
+  track('claim_started',{claim_type:kind});track('claim_evidence_added',{evidence:'photo'});track('claim_evidence_added',{evidence:'voice_note'});track('claim_submitted',{claim_type:kind});
+  t.claim={id:'clm_'+Math.random().toString(36).slice(2,7),kind,amt,status:'Submitted',stage:1,sla: kind==='death'?'48 hours':kind==='stall'?'5 working days':'72 hours'};
+  S.claims.unshift(Object.assign({trader:'Aisha B.',market:'Balogun'},t.claim));
+  webhook('claim_filed',{claim_id:t.claim.id,trader_ref:t.ref});
+  setTimeout(()=>{if(t.claim&&t.claim.stage===1){t.claim.stage=2;t.claim.status='Attested by officer';track('claim_attestation_received',{claim_id:t.claim.id},'association_dashboard');render()}},1500);
+  T('claim_tracker');
+}
+function Tracker(){const c=S.trader.claim;const st=['Submitted','Attested','Decided','Paid'];
+  return `<h2>Your claim</h2><p>${c.id} · we promised ${c.sla}, not 60 days.</p>
+  <div class="steps">${st.map((_,i)=>`<i class="${i<c.stage?'on':''}"></i>`).join('')}</div>
+  <div class="card"><b>${c.status}</b><br><span style="font-size:13px;color:var(--muted)">${c.kind==='hospital'?'Hospital cash, 2 nights':c.kind==='stall'?'Stall fire or burglary':'Funeral advance'} · ${N(c.amt)}</span>${c.reason?`<p style="margin-top:6px">Reason: ${esc(c.reason)}</p>`:''}</div>
+  <div class="hint">The claim is now in the <a href="#" onclick="S.ops='claims';go('ops');return false">Ops console claims queue</a>. Approve it there and come back.</div>
+  <button class="btn alt" onclick="T('home')">Back home</button>`}
+
+// ---------------------------------------------------------------- B. SafeTI Inside (partner app)
+function P(step){S.partner.step=step;render();screen('api_client_sdk_'+step)}
+function Partner(){
+  const p=S.partner, tier=TIERS[p.tier]; let b='';
+  if(p.step==='home') b=`<p>Good evening, Musa</p><div class="card"><span style="font-size:13px;color:var(--muted)">Wallet balance</span><div class="big">₦84,250.00</div></div>
+    <div class="card"><b>Daily settlement done</b><br><span style="font-size:13px;color:var(--muted)">₦41,800 from 63 POS payments today</span></div>
+    ${p.status==='ACTIVE'?`<div class="card" style="background:#eff6ff"><span class="pill p-ok">PROTECTED</span><br>${tier.name} by SafeTI · ${N(tier.week)} a week from wallet</div>`:
+    `<div class="card" style="border-color:var(--partner)"><b>🛡️ Protect your shop for ₦50 a day</b><p style="margin:4px 0 8px">₦400,000 if fire hits your market. Paid in 3 days, no forms.</p><button class="btn" onclick="track('offer_shown',{trigger:'daily_settlement'});track('cta_clicked',{cta_id:'api_client_sdk_offer'});P('tier')">See cover</button></div>`}
+    <div class="row"><button class="btn alt sm">Send</button><button class="btn alt sm">Airtime</button><button class="btn alt sm">Savings</button></div>`;
+  else if(p.step==='tier') b=`<h2>Choose your cover</h2><p>No signup, no NIN again. PayWallet already knows you.</p>
+    ${[25,50,100].map(k=>`<button class="opt ${p.tier==k?'on':''}" onclick="S.partner.tier=${k};track('tier_selected',{tier:'safeti_${k}'});render()"><b>${TIERS[k].name}</b><span>${N(TIERS[k].week)} a week · market fire ${N(TIERS[k].cat)}</span></button>`).join('')}
+    <button class="btn" onclick="track('audio_summary_completed');P('confirm')">Hear summary and continue</button>`;
+  else if(p.step==='confirm') b=`<h2>Confirm</h2><div class="card" style="font-size:14px">${tier.name}<br>${N(tier.week)} every Monday from your wallet<br>Underwritten by a licensed insurer panel. SafeTI administers.</div>
+    <button class="btn" onclick="partnerBuy()">Pay ${N(tier.week)} from wallet</button><button class="btn alt" onclick="P('home')">Not now</button>`;
+  return `<div class="stage"><div class="phone partner"><div class="pbar"><span>PayWallet</span><span>powered by SafeTI Inside</span></div><div class="pbody">${b}<div class="foot">Cover provided by a licensed insurer panel via SafeTI. PayWallet is a fictional partner.</div></div></div>
+  <div class="side"><h2>B · SafeTI Inside</h2><p>The drop in SDK inside a partner's wallet app. Identity is already known, so the funnel skips signup and KYC entirely.</p>
+  <table><tr><th>Funnel</th><th>Direct</th><th>Inside</th></tr><tr><td>Stages to activation</td><td>8</td><td>4</td></tr><tr><td>Mandate success</td><td>75%</td><td>92%</td></tr><tr><td>Acquisition cost</td><td>₦1,400</td><td>₦420</td></tr></table>
+  <p style="margin-top:12px;font-size:13px">Watch the stream: every event carries <span class="mono">partner_ref: ptn_paywallet</span>, and a signed webhook goes back to the partner.</p></div></div>`;
+}
+function partnerBuy(){track('mandate_authorised',{rail:'wallet'});track('policy_activated',{tier:'safeti_'+S.partner.tier});webhook('policy_activated',{trader_ref:'trd_M5S9',partner_ref:'ptn_paywallet',tier:'safeti_'+S.partner.tier});S.partner.status='ACTIVE';P('home')}
+
+// ---------------------------------------------------------------- C. association dashboard
+function Assoc(){
+  const ms=[['A. Bello','Textiles','SafeTI 100','ACTIVE','wallet'],['C. Okafor','Electronics','SafeTI 50','ACTIVE','wallet'],['F. Ogun','Provisions','SafeTI 25','GRACE','pos'],['T. Ade','Fabrics','SafeTI 50','ACTIVE','nibss'],['K. Ibe','Shoes','SafeTI 50','LAPSED','nibss'],['Aisha B.','Foodstuff',S.trader.status==='NONE'?'Not enrolled':TIERS[S.trader.tier].name,S.trader.status==='NONE'?'–':S.trader.status==='PAID'?'ACTIVE':S.trader.status,S.trader.rail||'–']];
+  const pill=s=>s==='ACTIVE'?'p-ok':s==='GRACE'?'p-am':s==='LAPSED'?'p-red':'p-gr';
+  return `<h2 style="margin-top:0">C · Association dashboard</h2><p style="color:var(--muted);margin-top:0">Balogun Market Traders Association · Chairman view. Officers here are appointed agents of the lead insurer.</p>
+  <div class="kpis"><div class="kpi"><b>${S.members}</b><span>Members with active cover</span></div><div class="kpi"><b>91%</b><span>Paid this week</span></div><div class="kpi"><b>31</b><span>Need attention</span></div><div class="kpi"><b>${N(S.commission)}</b><span>Commission this quarter, paid by insurer</span></div></div>
+  <div class="row" style="margin-bottom:10px"><button class="btn sm" onclick="bulk()">Bulk enrol 20 members (CSV)</button><button class="btn sm alt" onclick="track('cta_clicked',{cta_id:'web_org_collections_remind'});alert('Reminder SMS sent to 31 members in grace.')">Remind 31 in grace</button></div>
+  <table><tr><th>Member</th><th>Trade</th><th>Tier</th><th>Status</th><th>Rail</th></tr>${ms.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td><td><span class="pill ${pill(m[3])}">${m[3]}</span></td><td>${m[4]}</td></tr>`).join('')}</table>
+  <h3>Collections by rail, this week</h3>
+  ${[['Wallet debit',94],['POS agent',88],['Bank direct debit',71]].map(([l,v])=>`<div style="font-size:13px;margin:6px 0">${l} · ${v}% cleared<div class="bar"><i style="width:${v}%"></i></div></div>`).join('')}
+  <p style="font-size:12px;color:var(--muted)">No premium, no cover. Premium moves from trader to insurer. The association never handles it.</p>`;
+}
+function bulk(){S.members+=20;S.commission+=20*TIERS[50].year*0.125*0.4/4;track('bulk_enrolment_completed',{count:20},'association_dashboard');webhook('policy_activated',{count:20,market_id:'mkt_balogun_01',source:'bulk_csv'});render()}
+
+// ---------------------------------------------------------------- E. ops console
+function exposure(){let e=0;for(const k in BOOK.eligible)e+=BOOK.eligible[k]*TIERS[k].cat;if(eligibleTrader())e+=TIERS[S.trader.tier].cat;return e}
+function eligibleTrader(){return S.trader.status==='ACTIVE'&&S.trader.waitingDone}
+function Ops(){
+  const tabs=[['overview','Portfolio'],['claims','Claims queue'+(S.claims.filter(c=>c.stage<3).length?' ('+S.claims.filter(c=>c.stage<3).length+')':'')],['cat','Catastrophe']];
+  let b='';
+  if(S.ops==='overview') b=`<div class="kpis"><div class="kpi"><b>12,480</b><span>Active policies</span></div><div class="kpi"><b>59.1%</b><span>Claims ratio, 12 weeks</span></div><div class="kpi"><b>93%</b><span>Claim Promise Index</span></div><div class="kpi"><b>41,207</b><span>Protected Trader Weeks, this month</span></div></div>
+    <h3>Exposure against the ₦400m per market cap</h3>
+    ${[['Balogun',exposure()],['Idumota',142.6e6],['Oshodi',97.2e6],['Computer Village',338.4e6]].map(([m,v])=>`<div style="font-size:13px;margin:8px 0">${m} · ${M(v)} ${v>0.8*CAP?'<span class="pill p-am">above 80%, alert raised</span>':''}<div class="bar"><i style="width:${v/CAP*100}%;${v>0.8*CAP?'background:var(--amber)':''}"></i></div></div>`).join('')}
+    <p style="font-size:12px;color:var(--muted)">Binding is blocked automatically at 100%. Coinsurance panel: lead insurer 45%, follower A 30%, follower B 25%, with catastrophe reinsurance above ₦250m.</p>`;
+  else if(S.ops==='claims') b= S.claims.length? `<table><tr><th>Claim</th><th>Trader</th><th>Type</th><th>Amount</th><th>Promise</th><th>Status</th><th></th></tr>${S.claims.map((c,i)=>`<tr><td class="mono">${c.id}</td><td>${c.trader}</td><td>${c.kind}</td><td>${N(c.amt)}</td><td>${c.sla}</td><td>${c.status}</td><td>${c.stage<3?`<button class="btn sm" onclick="decide(${i},true)">Approve and pay</button> <button class="btn sm red" onclick="decide(${i},false)">Decline</button>`:''}</td></tr>`).join('')}</table><p style="font-size:12px;color:var(--muted)">Software may approve a claim. Software may never decline one: a decline needs a named reviewer and a written reason.</p>`
+    : `<p>No claims waiting. File one from the <a href="#" onclick="go('trader');return false">Trader app</a> (Report a loss).</p>`;
+  else b=Cat();
+  return `<h2 style="margin-top:0">E · Operations console</h2><p style="color:var(--muted);margin-top:0">SafeTI operations and the insurer panel.</p><div class="tabs">${tabs.map(([k,l])=>`<button class="${S.ops===k?'on':''}" onclick="S.ops='${k}';render();screen('web_insurer_${k}')">${l}</button>`).join('')}</div>${b}`;
+}
+function decide(i,ok){
+  const c=S.claims[i]; let reason='';
+  if(!ok){reason=prompt('Written reason for the decline (required, a human must write it):');if(!reason)return}
+  c.stage=ok?4:3;c.status=ok?'Paid':'Declined';c.reason=reason;
+  const tc=S.trader.claim; if(tc&&tc.id===c.id){tc.stage=c.stage;tc.status=c.status;tc.reason=reason;S.trader.sms.unshift(ok?`SafeTI: Your claim ${c.id} is approved. ${N(c.amt)} don enter your account.`:`SafeTI: Your claim ${c.id} was declined. Reason: ${reason}. Reply HELP to complain.`)}
+  if(ok){track('claim_approved',{claim_id:c.id,reviewer:'ops_lead_01'},'ops_console');track('claim_paid',{claim_id:c.id,amount:c.amt},'ops_console');webhook('claim_paid',{claim_id:c.id,amount:c.amt});S.wall.unshift({who:'A.B.',market:'Balogun',what:c.kind==='hospital'?'Hospital cash, 2 nights':c.kind==='stall'?'Stall loss':'Funeral advance',amt:c.amt,days:'same day'})}
+  else{track('claim_declined',{claim_id:c.id,reviewer:'ops_lead_01',reason},'ops_console');webhook('claim_declined',{claim_id:c.id});S.wall.unshift({who:'A.B.',market:'Balogun',what:'Declined: '+reason,amt:0,days:'reason sent'})}
+  render();
+}
+function Cat(){
+  const c=S.cat;
+  if(!c.declared) return `<p>Declare an event only after an authority confirms it.</p>
+    <div class="row" style="align-items:flex-end"><div style="flex:1;min-width:180px"><label>Market</label><select id="mk"><option>Balogun Market, Lagos Island</option></select></div>
+    <div style="flex:1;min-width:180px"><label>Confirmed by</label><select id="au"><option>Lagos State Fire Service</option><option>LASEMA</option><option>NEMA</option></select></div>
+    <div style="flex:1;min-width:180px"><label>Official incident reference</label><input type="text" id="rf" value="LSFS/2026/11/0412"></div></div>
+    <p><button class="btn" onclick="declare('ops_console')">Declare market catastrophe</button></p>
+    <div class="hint">${eligibleTrader()?'Aisha is active and past her waiting period, so she will be matched.':S.trader.status==='ACTIVE'?'Aisha is active but still inside her 30 day waiting period, so she will be excluded and told why. Skip it on her home screen to include her.':'Aisha has not enrolled yet. Enrol her in the Trader app first to see her get paid.'}</div>`;
+  const m=c.matched, over=m.exposure>CAP, scale=over?CAP/m.exposure:1;
+  return `<div class="card" style="margin-bottom:12px"><b>Fire at Balogun Market · declared 04:12</b><br><span style="font-size:13px;color:var(--muted)">Confirmed by Lagos State Fire Service · ref ${esc(c.ref)}</span></div>
+  <div class="kpis"><div class="kpi"><b>${m.total}</b><span>Policies inside the fence</span></div><div class="kpi"><b>${m.eligible}</b><span>Eligible, matched automatically</span></div><div class="kpi"><b>${m.total-m.eligible}</b><span>Excluded: ${m.lapsed} lapsed, ${m.waiting} in waiting period</span></div><div class="kpi"><b>${M(m.exposure)}</b><span>Exposure vs ₦400m cap ${over?'· scaled to '+(scale*100).toFixed(1)+'%':'· no scaling'}</span></div></div>
+  <h3>Dual sign off</h3>
+  <div class="row"><button class="btn ${c.opsSigned?'alt':''}" ${c.opsSigned?'disabled':''} onclick="S.cat.opsSigned=true;track('catastrophe_signed',{signer:'safeti_ops_lead'},'ops_console');render()">${c.opsSigned?'✓ Signed, SafeTI ops lead':'Sign as SafeTI ops lead'}</button>
+  <button class="btn ${c.insSigned?'alt':''}" ${c.insSigned?'disabled':''} onclick="S.cat.insSigned=true;track('catastrophe_signed',{signer:'insurer_delegate'},'ops_console');render()">${c.insSigned?'✓ Signed, insurer delegate':'Sign as insurer delegate'}</button></div>
+  <p><button class="btn" ${!(c.opsSigned&&c.insSigned)||c.paid?'disabled':''} onclick="disburse()">${c.paid?'Disbursed':'Bulk approve and disburse '+m.eligible+' payouts'}</button></p>
+  ${c.paid?`<div class="card" style="background:#f0fdf4;border-color:#86efac"><b>${m.eligible} payouts sent, 71 hours after the fire.</b> Nobody filed a form. The ${m.total-m.eligible} excluded traders got an SMS the same hour saying why.<br><button class="btn sm" style="margin-top:8px" onclick="S.trader.step='home';go('trader')">See what Aisha sees →</button></div>`:''}`;
+}
+function declare(surface){
+  const c=S.cat; c.declared=true; c.ref=(document.getElementById('rf')||{}).value||'SANDBOX/SIM/0001';
+  const tE=eligibleTrader(), tW=S.trader.status==='ACTIVE'&&!S.trader.waitingDone;
+  const eligible=486+(tE?1:0), waiting=BOOK.waiting+(tW?1:0), total=eligible+BOOK.lapsed+waiting;
+  c.matched={total,eligible,lapsed:BOOK.lapsed,waiting,exposure:exposure()};
+  track('catastrophe_declared',{market_id:'mkt_balogun_01',incident_ref:c.ref,authority:'lsfs'},surface);
+  track('policies_matched',{market_id:'mkt_balogun_01',matched:eligible,excluded:total-eligible,exposure:c.matched.exposure},surface);
+  webhook('catastrophe_declared',{market_id:'mkt_balogun_01',incident_ref:c.ref,policies_matched:eligible});
+  if(tW)S.trader.sms.unshift('SafeTI: Fire was declared at Balogun. Your cover was still inside the 30 day waiting period, so no payout this time. Your cover continues.');
+  S.ops='cat'; render();
+}
+function disburse(){
+  const c=S.cat; c.paid=true; const m=c.matched; const scale=Math.min(1,CAP/m.exposure);
+  track('claim_approved',{bulk:true,count:m.eligible,reviewers:['safeti_ops_lead','insurer_delegate']},'ops_console');
+  track('claim_paid',{bulk:true,count:m.eligible,total:Math.round(m.exposure*scale)},'ops_console');
+  track('catastrophe_settled',{market_id:'mkt_balogun_01',hours_to_pay:71},'ops_console');
+  webhook('catastrophe_settled',{market_id:'mkt_balogun_01',paid:m.eligible,hours_to_pay:71});
+  if(eligibleTrader()){const amt=TIERS[S.trader.tier].cat*scale;S.trader.status='PAID';S.trader.payout=amt;S.trader.sms.unshift(`SafeTI: Fire at Balogun Market was confirmed. ${N(amt)} don enter your wallet. You no need fill anything. Sorry for your loss.`)}
+  S.wall.unshift({who:'487 traders',market:'Balogun',what:'Market fire, no forms',amt:Math.round(m.exposure*scale),days:'71 hours'});
+  render();
+}
+
+// ---------------------------------------------------------------- D. API sandbox
+let apiOut='';
+function Api(){
+  return `<h2 style="margin-top:0">D · Partner portal and API sandbox</h2><p style="color:var(--muted);margin-top:0">Sandbox keys, seeded traders and a fire simulator. The webhook schema is the analytics schema.</p>
+  <div class="row" style="margin-bottom:12px"><span class="mono">sk_test_51SafeTI…9f2</span><span class="pill p-pu">sandbox</span></div>
+  <table><tr><th>Endpoint</th><th>What it does</th><th></th></tr>
+  ${[['POST /v1/quotes','Price a trader against the tiers','quote'],['POST /v1/policies','Bind cover','bind'],['GET /v1/markets','Geofences with capacity left','markets'],['GET /v1/events','Declared catastrophes','events']].map(([e,d,k])=>`<tr><td class="mono">${e}</td><td>${d}</td><td><button class="btn sm" onclick="call('${k}')">Try</button></td></tr>`).join('')}</table>
+  <p><button class="btn red" ${S.cat.declared?'disabled':''} onclick="declare('partner_portal');apiOut=JSON.stringify({simulated:true,market_id:'mkt_balogun_01',policies_matched:S.cat.matched.eligible},null,2);go('api')">🔥 Simulate a market fire</button> ${S.cat.declared?'<span style="font-size:13px">Fire declared. Finish it in the <a href="#" onclick="S.ops=\'cat\';go(\'ops\');return false">Ops console</a>.</span>':''}</p>
+  ${apiOut?`<pre>${esc(apiOut)}</pre>`:''}
+  <h3>Webhook delivery log</h3>
+  ${S.webhooks.length?`<table><tr><th>Topic</th><th>Status</th><th>Signature</th><th>Sent</th><th></th></tr>${S.webhooks.slice(0,10).map((w,i)=>`<tr><td class="mono">${w.topic}</td><td><span class="pill p-ok">${w.status}</span></td><td class="mono">${w.sig}</td><td class="mono">${w.at.slice(11,19)}</td><td><button class="btn sm alt" onclick="webhook('${w.topic}',{replay:true});render()">Replay</button></td></tr>`).join('')}</table>`:'<p style="font-size:13px;color:var(--muted)">No webhooks yet. Enrol a trader or simulate a fire.</p>'}`;
+}
+function call(k){
+  const r={quote:{tiers:[25,50,100].map(x=>({tier:'safeti_'+x,weekly_premium:TIERS[x].week,market_catastrophe:TIERS[x].cat})),market_id:'mkt_balogun_01',capacity_remaining:CAP-exposure()},
+    bind:{policy_id:'pol_'+Math.random().toString(36).slice(2,8),status:'PENDING_FIRST_PREMIUM',tier:'safeti_50',waiting_period_ends:'2027-01-09'},
+    markets:[{market_id:'mkt_balogun_01',name:'Balogun Market',cap:CAP,exposure:exposure()},{market_id:'mkt_idumota_01',name:'Idumota Market',cap:CAP,exposure:142600000}],
+    events:S.cat.declared?[{market_id:'mkt_balogun_01',incident_ref:S.cat.ref,status:S.cat.paid?'settled':'declared'}]:[]}[k];
+  track('api_request_sent',{endpoint:k},'partner_portal'); apiOut=JSON.stringify(r,null,2); render();
+}
+
+render(); screen('app_client_language');
+</script>
+</body>
+</html>
